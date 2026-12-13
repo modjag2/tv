@@ -8,117 +8,62 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: #000; color: #eee;
     font-family: "Segoe UI", Tahoma, Arial, sans-serif; overflow: hidden; }
-
-  #barwrap {
-    position: relative; height: 38px; background: #151515;
-    border-bottom: 1px solid #2a2a2a; display: flex;
-  }
-  #bar {
-    flex: 1; min-width: 0;
-    height: 100%; display: flex; align-items: center; gap: 4px;
-    padding: 0 8px; overflow-x: auto; white-space: nowrap;
-    scrollbar-width: none;
-  }
-  #bar::-webkit-scrollbar { height: 0; display: none; }
-
-  /* تلاشي على أطراف الشريط يدل على وجود تتمة */
-  #barwrap::before, #barwrap::after {
-    content: ""; position: absolute; top: 0; bottom: 0; width: 48px;
-    pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 2;
-  }
-  /* الطرف الأيسر = نهاية الشريط في الواجهة العربية */
-  #barwrap::before { left: var(--fsw, 100px);  background: linear-gradient(to right, #151515 15%, rgba(21,21,21,0)); }
-  #barwrap::after  { right: 0; background: linear-gradient(to left,  #151515 15%, rgba(21,21,21,0)); }
-  #barwrap.fade-end::before   { opacity: 1; }
-  #barwrap.fade-start::after  { opacity: 1; }
-
-  /* زر ملء الشاشة (أقصى اليسار) */
-  #fsbtn {
-    flex: none; height: 100%; display: flex; gap: 6px;
-    align-items: center; justify-content: center; padding: 0 12px;
-    background: #151515; color: #bbb; border: 0; font: inherit; font-size: 13px;
-    border-right: 1px solid #2a2a2a; cursor: pointer; white-space: nowrap;
-  }
+  #barwrap { position: relative; height: 38px; background: #151515; border-bottom: 1px solid #2a2a2a; display: flex; }
+  #bar { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 4px;
+    padding: 0 8px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  #bar::-webkit-scrollbar { display: none; }
+  #barwrap::before, #barwrap::after { content: ""; position: absolute; top: 0; bottom: 0; width: 48px;
+    pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 2; }
+  #barwrap::before { left: var(--fsw, 100px); background: linear-gradient(to right, #151515 15%, rgba(21,21,21,0)); }
+  #barwrap::after  { right: 0; background: linear-gradient(to left, #151515 15%, rgba(21,21,21,0)); }
+  #barwrap.fade-end::before, #barwrap.fade-start::after { opacity: 1; }
+  #fsbtn { flex: none; height: 100%; padding: 0 12px; background: #151515; color: #bbb; border: 0;
+    border-right: 1px solid #2a2a2a; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
   #fsbtn:hover { color: #fff; background: #222; }
-  #fsbtn svg { width: 18px; height: 18px; }
-  #fsbtn .ico-exit, #fsbtn .txt-exit { display: none; }
-  body.fs #fsbtn .ico-enter, body.fs #fsbtn .txt-enter { display: none; }
-  body.fs #fsbtn .ico-exit  { display: block; }
-  body.fs #fsbtn .txt-exit  { display: inline; }
-
-  /* وضع ملء الشاشة: الشريط مخفي ويظهر عند تحريك الماوس */
-  body.fs #barwrap {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-    transform: translateY(-100%); transition: transform .25s;
-    box-shadow: 0 4px 14px rgba(0,0,0,.6);
-  }
+  body.fs #barwrap { position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    transform: translateY(-100%); transition: transform .25s; }
   body.fs #barwrap.show { transform: translateY(0); }
   body.fs #wall { height: 100%; }
-  #hot { display: none; position: fixed; top: 0; left: 0; right: 0;
-    height: 14px; z-index: 40; }
+  #hot { display: none; position: fixed; top: 0; left: 0; right: 0; height: 14px; z-index: 40; }
   body.fs #hot { display: block; }
-
-  .chip {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 3px 10px; border-radius: 14px; font-size: 13px;
-    background: #232323; cursor: pointer; user-select: none;
-    border: 1px solid transparent; transition: background .15s;
-  }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 14px;
+    font-size: 13px; background: #232323; cursor: pointer; user-select: none; border: 1px solid transparent; }
   .chip:hover { background: #2f2f2f; }
   .chip.on { background: #1f3b5c; border-color: #3a74b5; }
-  .chip input { accent-color: #3a8bff; cursor: pointer; }
-
-  .tool { background: transparent; color: #aaa; border: 1px solid #333;
-    border-radius: 14px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+  .chip input { accent-color: #3a8bff; }
+  .tool { background: transparent; color: #aaa; border: 1px solid #333; border-radius: 14px;
+    padding: 3px 10px; font-size: 12px; cursor: pointer; }
   .tool:hover { color: #fff; border-color: #666; }
-  .sep { width: 1px; height: 20px; background: #333; margin: 0 4px; flex: none; }
-
-  #wall {
-    height: calc(100% - 38px); width: 100%;
-    display: flex; flex-wrap: wrap; gap: 0; background: #000;
-    justify-content: center; align-content: center; overflow: hidden;
-  }
-  /* كل نافذة بنسبة 16:9 بالضبط، فلا تظهر أشرطة سوداء داخلها */
-  .cell { position: relative; background: #0b0b0b; flex: none;
-    width: 320px; height: 180px; }
+  #wall { height: calc(100% - 38px); width: 100%; display: flex; flex-wrap: wrap;
+    justify-content: center; align-content: center; overflow: hidden; }
+  .cell { position: relative; background: #0b0b0b; flex: none; width: 320px; height: 180px; }
   .cell iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .msg {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 8px;
-    color: #999; font-size: 14px; text-align: center; padding: 12px;
-  }
+  .msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 8px; color: #999; font-size: 14px; text-align: center; padding: 12px; }
   .msg b { color: #ddd; font-size: 15px; }
   .msg a { color: #5aa2ff; }
-
-  #empty {
-    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-    color: #666; font-size: 18px; text-align: center; padding: 20px;
-  }
+  .edit { position: absolute; top: 6px; left: 6px; z-index: 3; opacity: 0; font: inherit; font-size: 12px;
+    background: rgba(0,0,0,.8); color: #fff; border: 1px solid #555; border-radius: 12px;
+    padding: 2px 10px; cursor: pointer; }
+  .cell:hover .edit, .edit:focus { opacity: 1; }
+  @media (hover: none) { .edit { opacity: .75; } }
+  #empty { width: 100%; text-align: center; color: #666; font-size: 18px; padding: 20px; }
 </style>
 </head>
 <body>
 
 <div id="barwrap">
   <div id="bar"></div>
-  <button id="fsbtn" type="button" title="ملء الشاشة" aria-label="ملء الشاشة">
-    <svg class="ico-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-    <svg class="ico-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
-    <span class="txt-enter">ملء الشاشة</span><span class="txt-exit">إنهاء ملء الشاشة</span>
-  </button>
+  <button id="fsbtn" type="button">ملء الشاشة</button>
 </div>
 <div id="hot"></div>
 <div id="wall"></div>
 
 <script src="config.js"></script>
 <script>
-// المفتاح يُقرأ من config.js المحلي (غير مرفوع على GitHub).
-// إذا لم يوجد الملف أو كان المفتاح فارغاً يعمل الموقع بدون مفتاح.
 const API_KEY = (window.TV_CONFIG && window.TV_CONFIG.API_KEY) || "";
 
-// =====================================================================
-//  قائمة القنوات. الحقل video اختياري: إذا عرفت رقم بث مباشر ثابت
-//  (الجزء الذي بعد v= في رابط الفيديو) ضعه فيه وسيُستخدم مباشرة.
-// =====================================================================
+// video اختياري: يقبل رقم البث أو رابطه الكامل
 const CHANNELS = [
   { id: "alghad",       name: "الغد",               yt: "UCH4UNKBHSNwstan99YDoCVg", video: "" },
   { id: "syria_news",   name: "الإخبارية السورية",  yt: "UClm30t2F4FHzzkN9Irtr-8A", video: "" },
@@ -133,111 +78,207 @@ const CHANNELS = [
 ];
 
 const KEY = "wall_selected_v3";
-const CACHE_MIN = 30; // مدة حفظ رقم البث بالدقائق (لتوفير حصة المفتاح)
-const bar  = document.getElementById("bar");
+const LINKS_KEY = "wall_links_v1";
+const CACHE_MIN = 30;
+const bar = document.getElementById("bar");
 const wall = document.getElementById("wall");
+const barwrap = document.getElementById("barwrap");
+const fsbtn = document.getElementById("fsbtn");
 
-let selected = [];
-try { selected = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
-selected = selected.filter(id => CHANNELS.some(c => c.id === id));
-function save() { try { localStorage.setItem(KEY, JSON.stringify(selected)); } catch (e) {} }
+function read(k, fallback) { try { return JSON.parse(localStorage.getItem(k)) || fallback; } catch (e) { return fallback; } }
+function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-// ---------- البحث عن البث المباشر الحالي عبر YouTube API ----------
-async function findLive(ch) {
-  if (ch.video) return { vid: ch.video, embeddable: true };
+let selected = read(KEY, []).filter(id => CHANNELS.some(c => c.id === id));
+const links = read(LINKS_KEY, {});   // الروابط التي أدخلتها يدوياً
+const save = () => write(KEY, selected);
 
-  const ck = "live_" + ch.id;
+// ---------- قراءة الروابط ----------
+function parseVideo(s) {
+  s = (s || "").trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})(?![\w-])/);
+  return m && m[1] !== "live_stream" ? m[1] : "";
+}
+
+async function api(path) {
+  const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}&key=${API_KEY}`);
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message || "API error");
+  return j.items || [];
+}
+
+async function parseLink(text) {
+  const video = parseVideo(text);
+  if (video) return { video };
+  const ch = text.match(/(UC[\w-]{22})/);
+  if (ch) return { channel: ch[1] };
+  const handle = text.match(/@([^\/?#\s]+)/);
+  if (handle && API_KEY) {
+    let h = handle[1];
+    try { h = decodeURIComponent(h); } catch (e) {}
+    const [item] = await api(`channels?part=id&forHandle=${encodeURIComponent(h)}`);
+    if (item) return { channel: item.id };
+  }
+  return null;
+}
+
+// ---------- البحث عن البث ----------
+const canEmbed = v => v.status.embeddable !== false;
+const isLive = v => v.snippet.liveBroadcastContent === "live";
+const details = async ids => ids.length ? api(`videos?part=snippet,status&id=${ids.join(",")}`) : [];
+
+async function findLive(ch, channelId) {
+  const ck = "live2_" + ch.id;
+  const c = read(ck, null);
+  if (c && c.channel === channelId && Date.now() - c.t < (c.data ? CACHE_MIN : 5) * 60000) return c.data;
+
+  let lives = [], firstError = null;
+
+  // 1. الطريقة الرخيصة: آخر 50 فيديو
   try {
-    const c = JSON.parse(localStorage.getItem(ck));
-    if (c && Date.now() - c.t < CACHE_MIN * 60000) return c.data;
-  } catch (e) {}
+    const list = await api(`playlistItems?part=contentDetails&maxResults=50&playlistId=UU${channelId.slice(2)}`);
+    lives = (await details(list.map(i => i.contentDetails.videoId))).filter(isLive);
+  } catch (e) { firstError = e; }
 
-  let liveVid = null;
-  let isEmbeddable = true;
-
-  // 1. بحث مباشر عن البث الحي للقناة (أدق، خصوصاً للجزيرة والغد)
-  const r1 = await fetch(
-    `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${ch.yt}&eventType=live&type=video&maxResults=1&key=${API_KEY}`);
-  const j1 = await r1.json();
-  if (j1.error) throw new Error(j1.error.message || "API error");
-
-  if (j1.items && j1.items.length > 0) {
-    liveVid = j1.items[0].id.videoId;
-    // نتحقق هل البث يسمح بالتضمين
-    const rv = await fetch(
-      `https://www.googleapis.com/youtube/v3/videos?part=status&id=${liveVid}&key=${API_KEY}`);
-    const jv = await rv.json();
-    if (jv.items && jv.items[0]) isEmbeddable = jv.items[0].status.embeddable !== false;
-  } else {
-    // 2. احتياطي: آخر فيديوهات القناة (تكلفتها قليلة من حصة المفتاح)
-    const pl = "UU" + ch.yt.slice(2);
-    const r2 = await fetch(
-      `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=15&playlistId=${pl}&key=${API_KEY}`);
-    const j2 = await r2.json();
-    if (j2.error) throw new Error(j2.error.message || "API error");
-    const ids = (j2.items || []).map(i => i.contentDetails.videoId);
-
-    if (ids.length > 0) {
-      const r3 = await fetch(
-        `https://www.googleapis.com/youtube/v3/videos?part=snippet,status&id=${ids.join(",")}&key=${API_KEY}`);
-      const j3 = await r3.json();
-      if (j3.error) throw new Error(j3.error.message || "API error");
-      const liveItem = (j3.items || []).find(v => v.snippet.liveBroadcastContent === "live");
-      if (liveItem) {
-        liveVid = liveItem.id;
-        isEmbeddable = liveItem.status.embeddable !== false;
-      }
-    }
+  // 2. البحث، إن لم نجد بثاً يقبل التضمين
+  if (!lives.some(canEmbed)) {
+    try {
+      const found = await api(`search?part=snippet&channelId=${channelId}&eventType=live&type=video&maxResults=5`);
+      lives = lives.concat((await details(found.map(i => i.id.videoId))).filter(isLive));
+    } catch (e) { if (!lives.length) throw e || firstError; }
   }
 
-  const data = liveVid ? { vid: liveVid, embeddable: isEmbeddable } : null;
-
-  try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), data })); } catch (e) {}
+  const v = lives.find(canEmbed) || lives[0];
+  const data = v ? { vid: v.id, embeddable: canEmbed(v) } : null;
+  write(ck, { t: Date.now(), channel: channelId, data });
   return data;
 }
 
-function showMsg(cell, html) {
-  cell.innerHTML = `<div class="msg">${html}</div>`;
-}
+// ---------- الشاشات ----------
+const cells = {};
 
-async function loadCell(ch, cell) {
-  showMsg(cell, `<b>${ch.name}</b>جاري تحميل البث...`);
-
-  // بدون مفتاح: نحاول الرابط المباشر للقناة (قد لا يعمل مع كل القنوات)
-  if (!API_KEY && !ch.video) {
-    cell.innerHTML = "";
-    cell.appendChild(makeFrame(ch.name,
-      `https://www.youtube.com/embed/live_stream?channel=${ch.yt}&autoplay=1&mute=1&playsinline=1`));
-    return;
-  }
-
-  try {
-    const res = await findLive(ch);
-    if (!cell.isConnected) return;
-    if (!res) {
-      showMsg(cell, `<b>${ch.name}</b>لا يوجد بث مباشر حالياً<a target="_blank" rel="noopener" href="https://www.youtube.com/channel/${ch.yt}/live">افتح صفحة القناة</a>`);
-    } else if (!res.embeddable) {
-      showMsg(cell, `<b>${ch.name}</b>هذه القناة تمنع عرض بثها داخل المواقع<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${res.vid}">شاهد على يوتيوب</a>`);
-    } else {
-      cell.innerHTML = "";
-      cell.appendChild(makeFrame(ch.name,
-        `https://www.youtube.com/embed/${res.vid}?autoplay=1&mute=1&playsinline=1&rel=0`));
-    }
-  } catch (e) {
-    showMsg(cell, `<b>${ch.name}</b>تعذّر التحميل<span style="direction:ltr;font-size:12px">${e.message}</span>`);
-  }
-}
-
-function makeFrame(title, src) {
+function makeFrame(title, path) {
   const f = document.createElement("iframe");
-  f.src = src; f.title = title;
+  f.title = title;
   f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
   f.allowFullscreen = true;
   f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.src = `https://www.youtube.com/embed/${path}${path.includes("?") ? "&" : "?"}autoplay=1&mute=1&playsinline=1&rel=0`;
   return f;
 }
 
+// زر تغيير الرابط يبقى فوق المشغّل، حتى لو ظهر خطأ من يوتيوب
+function fill(ch, cell, node) {
+  const b = document.createElement("button");
+  b.className = "edit";
+  b.textContent = "تغيير الرابط";
+  b.onclick = () => changeLink(ch, cell);
+  cell.replaceChildren(node, b);
+}
+
+function showMsg(ch, cell, html) {
+  const d = document.createElement("div");
+  d.className = "msg";
+  d.innerHTML = `<b>${ch.name}</b>${html}`;
+  fill(ch, cell, d);
+}
+
+async function changeLink(ch, cell) {
+  const text = prompt(`ألصق رابط البث أو رابط قناة «${ch.name}».\nاتركه فارغاً للعودة إلى الوضع التلقائي.`);
+  if (text === null) return;
+  if (!text.trim()) delete links[ch.id];
+  else {
+    let parsed = null;
+    try { parsed = await parseLink(text.trim()); } catch (e) {}
+    if (!parsed) return alert("لم أتعرف على الرابط. استخدم رابط فيديو البث نفسه (فيه watch?v=).");
+    links[ch.id] = parsed;
+  }
+  write(LINKS_KEY, links);
+  try { localStorage.removeItem("live2_" + ch.id); } catch (e) {}
+  loadCell(ch, cell);
+}
+
+async function loadCell(ch, cell) {
+  showMsg(ch, cell, "جاري تحميل البث...");
+
+  if (location.protocol === "file:") {
+    showMsg(ch, cell, "يوتيوب يرفض التشغيل من ملف محلي. افتح الصفحة من خادم (http) أو من موقعك.");
+    return;
+  }
+
+  const link = links[ch.id] || {};
+  const fixed = link.video || (link.channel ? "" : parseVideo(ch.video));
+  const channelId = link.channel || ch.yt;
+  const fallback = () => fill(ch, cell, makeFrame(ch.name, `live_stream?channel=${channelId}`));
+  const blocked = vid => showMsg(ch, cell,
+    `صاحب القناة يمنع عرض هذا البث داخل المواقع<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${vid}">شاهد على يوتيوب</a>`);
+
+  try {
+    if (fixed) {
+      let v = null;
+      if (API_KEY) { try { [v] = await details([fixed]); } catch (e) {} }
+      if (v && !canEmbed(v)) blocked(fixed);
+      else fill(ch, cell, makeFrame(ch.name, fixed));
+      return;
+    }
+    if (!API_KEY) return fallback();
+
+    const res = await findLive(ch, channelId);
+    if (!res) showMsg(ch, cell, `لم أجد بثاً مباشراً<a target="_blank" rel="noopener" href="https://www.youtube.com/channel/${channelId}/live">افتح صفحة القناة</a>`);
+    else if (!res.embeddable) blocked(res.vid);
+    else fill(ch, cell, makeFrame(ch.name, res.vid));
+  } catch (e) {
+    console.warn(ch.name, e.message);
+    fallback();
+  }
+}
+
+function render() {
+  Object.keys(cells).forEach(id => {
+    if (!selected.includes(id)) { cells[id].remove(); delete cells[id]; }
+  });
+  const empty = document.getElementById("empty");
+  if (empty) empty.remove();
+
+  if (!selected.length) {
+    wall.style.paddingLeft = wall.style.paddingRight = "0px";
+    wall.innerHTML = '<div id="empty">اختر قناة أو أكثر من الشريط العلوي</div>';
+    return;
+  }
+
+  selected.forEach(id => {
+    if (cells[id]) return;
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cells[id] = cell;
+    wall.appendChild(cell);
+    loadCell(CHANNELS.find(c => c.id === id), cell);
+  });
+
+  // الترتيب عبر CSS فقط (نقل العناصر يعيد تحميل المشغّلات)
+  CHANNELS.forEach((c, i) => { if (cells[c.id]) cells[c.id].style.order = i; });
+
+  const n = selected.length, W = wall.clientWidth, H = wall.clientHeight;
+  let best = { cols: 1, tw: 0 };
+  for (let cols = 1; cols <= n; cols++) {
+    const tw = Math.min(W / cols, (H / Math.ceil(n / cols)) * 16 / 9);
+    if (tw > best.tw + 0.5) best = { cols, tw };
+  }
+  const tw = Math.max(Math.floor(best.tw), 40);
+  wall.style.paddingLeft = wall.style.paddingRight = Math.max(Math.floor((W - best.cols * tw) / 2), 0) + "px";
+  selected.forEach(id => {
+    cells[id].style.width = tw + "px";
+    cells[id].style.height = Math.floor(tw * 9 / 16) + "px";
+  });
+}
+
 // ---------- الشريط العلوي ----------
+function tool(text, action) {
+  const b = document.createElement("button");
+  b.className = "tool"; b.textContent = text; b.onclick = action;
+  bar.appendChild(b);
+}
+
 function buildBar() {
   bar.innerHTML = "";
   CHANNELS.forEach(ch => {
@@ -246,127 +287,50 @@ function buildBar() {
     const cb = document.createElement("input");
     cb.type = "checkbox";
     cb.checked = selected.includes(ch.id);
-    cb.addEventListener("change", () => {
-      if (cb.checked) { if (!selected.includes(ch.id)) selected.push(ch.id); }
-      else selected = selected.filter(x => x !== ch.id);
+    cb.onchange = () => {
+      selected = selected.filter(x => x !== ch.id);
+      if (cb.checked) selected.push(ch.id);
       label.classList.toggle("on", cb.checked);
       save(); render();
-    });
-    label.append(cb, document.createTextNode(ch.name));
+    };
+    label.append(cb, ch.name);
     bar.appendChild(label);
   });
-
-  const sep = document.createElement("span"); sep.className = "sep"; bar.appendChild(sep);
-
-  const all = document.createElement("button");
-  all.className = "tool"; all.textContent = "تحديد الكل";
-  all.onclick = () => { selected = CHANNELS.map(c => c.id); save(); buildBar(); render(); };
-
-  const none = document.createElement("button");
-  none.className = "tool"; none.textContent = "إلغاء الكل";
-  none.onclick = () => { selected = []; save(); buildBar(); render(); };
-
-  const reload = document.createElement("button");
-  reload.className = "tool"; reload.textContent = "تحديث البث";
-  reload.onclick = () => {
-    CHANNELS.forEach(c => { try { localStorage.removeItem("live_" + c.id); } catch (e) {} });
-    Object.keys(cells).forEach(id => { cells[id].remove(); delete cells[id]; });
+  tool("تحديد الكل", () => { selected = CHANNELS.map(c => c.id); save(); buildBar(); render(); });
+  tool("إلغاء الكل", () => { selected = []; save(); buildBar(); render(); });
+  tool("تحديث البث", () => {
+    Object.keys(cells).forEach(id => {
+      try { localStorage.removeItem("live2_" + id); } catch (e) {}
+      cells[id].remove(); delete cells[id];
+    });
     render();
-  };
-
-  bar.append(all, none, reload);
+  });
   updateFade();
 }
 
-// ---------- جدار الشاشات ----------
-const cells = {};
-
-function render() {
-  Object.keys(cells).forEach(id => {
-    if (!selected.includes(id)) { cells[id].remove(); delete cells[id]; }
-  });
-
-  const empty = document.getElementById("empty");
-  if (empty) empty.remove();
-
-  if (selected.length === 0) {
-    wall.style.paddingLeft = wall.style.paddingRight = "0px";
-    const d = document.createElement("div");
-    d.id = "empty";
-    d.textContent = "اختر قناة أو أكثر من الشريط العلوي لعرض البث المباشر";
-    wall.appendChild(d);
-    return;
-  }
-
-  selected.forEach(id => {
-    if (cells[id]) return;
-    const ch = CHANNELS.find(c => c.id === id);
-    const cell = document.createElement("div");
-    cell.className = "cell";
-    cells[id] = cell;
-    wall.appendChild(cell);
-    loadCell(ch, cell);
-  });
-
-  // الترتيب عبر CSS فقط (نقل العناصر في الصفحة يعيد تحميل المشغّلات)
-  CHANNELS.forEach((c, i) => { if (cells[c.id]) cells[c.id].style.order = i; });
-
-  // أفضل توزيع: أكبر نوافذ 16:9 ممكنة، ملتصقة ببعضها وفي منتصف الشاشة
-  const n = selected.length;
-  const W = wall.clientWidth, H = wall.clientHeight;
-  let best = { cols: 1, tw: 0 };
-  for (let cols = 1; cols <= n; cols++) {
-    const rows = Math.ceil(n / cols);
-    const tw = Math.min(W / cols, (H / rows) * 16 / 9);
-    if (tw > best.tw + 0.5) best = { cols, tw };
-  }
-  const tw = Math.max(Math.floor(best.tw), 40);
-  const th = Math.floor(tw * 9 / 16);
-  const pad = Math.max(Math.floor((W - best.cols * tw) / 2), 0);
-  wall.style.paddingLeft = wall.style.paddingRight = pad + "px";
-  selected.forEach(id => {
-    cells[id].style.width = tw + "px";
-    cells[id].style.height = th + "px";
-  });
-}
-
-// ---------- تلاشي أطراف الشريط ----------
-const barwrap = document.getElementById("barwrap");
 function updateFade() {
-  barwrap.style.setProperty("--fsw", (document.getElementById("fsbtn").offsetWidth || 0) + "px");
-  const max = bar.scrollWidth - bar.clientWidth;
-  const pos = Math.abs(bar.scrollLeft); // في RTL قيمة scrollLeft سالبة
-  barwrap.classList.toggle("fade-end",   max > 2 && pos < max - 2);
+  barwrap.style.setProperty("--fsw", fsbtn.offsetWidth + "px");
+  const max = bar.scrollWidth - bar.clientWidth, pos = Math.abs(bar.scrollLeft);
+  barwrap.classList.toggle("fade-end", max > 2 && pos < max - 2);
   barwrap.classList.toggle("fade-start", max > 2 && pos > 2);
 }
 bar.addEventListener("scroll", updateFade, { passive: true });
-// تمرير الشريط بعجلة الماوس على الكمبيوتر
 bar.addEventListener("wheel", e => {
-  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-    bar.scrollLeft -= e.deltaY; // اتجاه RTL
-    e.preventDefault();
-  }
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { bar.scrollLeft -= e.deltaY; e.preventDefault(); }
 }, { passive: false });
 
 // ---------- ملء الشاشة ----------
-const fsbtn = document.getElementById("fsbtn");
-const hot = document.getElementById("hot");
 const root = document.documentElement;
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (!(root.requestFullscreen || root.webkitRequestFullscreen)) fsbtn.style.display = "none";
 
-if (!(root.requestFullscreen || root.webkitRequestFullscreen)) {
-  fsbtn.style.display = "none"; // بعض المتصفحات (مثل آيفون) لا تدعمه
-}
-
-fsbtn.addEventListener("click", () => {
-  if (fsEl()) {
-    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-  } else {
-    const req = root.requestFullscreen || root.webkitRequestFullscreen;
-    const p = req.call(root);
+fsbtn.onclick = () => {
+  if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else {
+    const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
     if (p && p.catch) p.catch(() => {});
   }
-});
+};
 
 let hideTimer;
 function showBar() {
@@ -374,25 +338,23 @@ function showBar() {
   barwrap.classList.add("show");
   clearTimeout(hideTimer);
   hideTimer = setTimeout(function tick() {
-    // لا نخفيه ما دام الماوس فوقه
     if (barwrap.matches(":hover")) { hideTimer = setTimeout(tick, 1000); return; }
     barwrap.classList.remove("show");
   }, 2500);
 }
-
 function onFsChange() {
   document.body.classList.toggle("fs", !!fsEl());
+  fsbtn.textContent = fsEl() ? "إنهاء ملء الشاشة" : "ملء الشاشة";
   clearTimeout(hideTimer);
   barwrap.classList.remove("show");
   setTimeout(() => { render(); updateFade(); }, 150);
 }
 document.addEventListener("fullscreenchange", onFsChange);
 document.addEventListener("webkitfullscreenchange", onFsChange);
-
 document.addEventListener("mousemove", showBar);
 document.addEventListener("keydown", showBar);
 document.addEventListener("touchstart", showBar, { passive: true });
-hot.addEventListener("mouseenter", showBar);
+document.getElementById("hot").addEventListener("mouseenter", showBar);
 
 let rt;
 window.addEventListener("resize", () => {
@@ -400,10 +362,8 @@ window.addEventListener("resize", () => {
   clearTimeout(rt); rt = setTimeout(render, 150);
 });
 
-// ---------- بدء التشغيل ----------
 buildBar();
 render();
-updateFade();
 setTimeout(updateFade, 300);
 </script>
 </body>
