@@ -42,11 +42,6 @@
     justify-content: center; gap: 8px; color: #999; font-size: 14px; text-align: center; padding: 12px; }
   .msg b { color: #ddd; font-size: 15px; }
   .msg a { color: #5aa2ff; }
-  .edit { position: absolute; top: 6px; left: 6px; z-index: 3; opacity: 0; font: inherit; font-size: 12px;
-    background: rgba(0,0,0,.8); color: #fff; border: 1px solid #555; border-radius: 12px;
-    padding: 2px 10px; cursor: pointer; }
-  .cell:hover .edit, .edit:focus { opacity: 1; }
-  @media (hover: none) { .edit { opacity: .75; } }
   #empty { width: 100%; text-align: center; color: #666; font-size: 18px; padding: 20px; }
 </style>
 </head>
@@ -65,11 +60,13 @@ const API_KEY = (window.TV_CONFIG && window.TV_CONFIG.API_KEY) || "";
 
 // video اختياري: يقبل رقم البث أو رابطه الكامل
 const CHANNELS = [
-  { id: "alghad",       name: "الغد",               yt: "UCH4UNKBHSNwstan99YDoCVg", video: "" },
+  { id: "alghad",       name: "الغد",               yt: "UCH4UNKBHSNwstan99YDoCVg", video: "",
+    search: true },
   { id: "syria_news",   name: "الإخبارية السورية",  yt: "UClm30t2F4FHzzkN9Irtr-8A", video: "" },
   { id: "al_mamlaka",   name: "المملكة",            yt: "UC0jiFAzTgl17k7awGbuoYew", video: "" },
   { id: "syria_tv",     name: "تلفزيون سوريا",      yt: "UCJsZ22yL1IW0R2u0jnnyYog", video: "" },
-  { id: "aljazeera",    name: "الجزيرة",            yt: "UCfiwzLy-8yKzIbsmZTzxDgw", video: "" },
+  { id: "aljazeera",    name: "الجزيرة",            yt: "UCfiwzLy-8yKzIbsmZTzxDgw", video: "",
+    search: true },
   { id: "alarabiya",    name: "العربية",            yt: "UCahpxixMCwoANAftn6IxkTg", video: "" },
   { id: "alhadath",     name: "الحدث",              yt: "UCrj5BGAhtWxDfqbza9T9hqA", video: "" },
   { id: "ekhbariya_sa", name: "الإخبارية السعودية", yt: "UCV01ajGl6nt09h40iDoHDNg", video: "" },
@@ -78,8 +75,7 @@ const CHANNELS = [
 ];
 
 const KEY = "wall_selected_v3";
-const LINKS_KEY = "wall_links_v1";
-const CACHE_MIN = 30;
+let apiError = API_KEY ? "" : "لم يُقرأ مفتاح API من config.js";
 const bar = document.getElementById("bar");
 const wall = document.getElementById("wall");
 const barwrap = document.getElementById("barwrap");
@@ -89,7 +85,6 @@ function read(k, fallback) { try { return JSON.parse(localStorage.getItem(k)) ||
 function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
 let selected = read(KEY, []).filter(id => CHANNELS.some(c => c.id === id));
-const links = read(LINKS_KEY, {});   // الروابط التي أدخلتها يدوياً
 const save = () => write(KEY, selected);
 
 // ---------- قراءة الروابط ----------
@@ -107,95 +102,96 @@ async function api(path) {
   return j.items || [];
 }
 
-async function parseLink(text) {
-  const video = parseVideo(text);
-  if (video) return { video };
-  const ch = text.match(/(UC[\w-]{22})/);
-  if (ch) return { channel: ch[1] };
-  const handle = text.match(/@([^\/?#\s]+)/);
-  if (handle && API_KEY) {
-    let h = handle[1];
-    try { h = decodeURIComponent(h); } catch (e) {}
-    const [item] = await api(`channels?part=id&forHandle=${encodeURIComponent(h)}`);
-    if (item) return { channel: item.id };
-  }
-  return null;
-}
-
 // ---------- البحث عن البث ----------
 const canEmbed = v => v.status.embeddable !== false;
 const isLive = v => v.snippet.liveBroadcastContent === "live";
 const details = async ids => ids.length ? api(`videos?part=snippet,status&id=${ids.join(",")}`) : [];
 
-async function findLive(ch, channelId) {
-  const ck = "live2_" + ch.id;
-  const c = read(ck, null);
-  if (c && c.channel === channelId && Date.now() - c.t < (c.data ? CACHE_MIN : 5) * 60000) return c.data;
+// يجلب أرقام البث الحالية من يوتيوب عند كل فتح للصفحة (بدون حفظ)
+async function findLive(ch) {
+  const good = v => isLive(v) && canEmbed(v);
+  let lives = [];
 
-  let lives = [], firstError = null;
+  const recent = async () => {
+    const list = await api(`playlistItems?part=contentDetails&maxResults=50&playlistId=UU${ch.yt.slice(2)}`);
+    return (await details(list.map(i => i.contentDetails.videoId))).filter(good);
+  };
+  const search = async () => {
+    const found = await api(`search?part=snippet&channelId=${ch.yt}&eventType=live&type=video&maxResults=5`);
+    return (await details(found.map(i => i.id.videoId))).filter(good);
+  };
 
-  // 1. الطريقة الرخيصة: آخر 50 فيديو
-  try {
-    const list = await api(`playlistItems?part=contentDetails&maxResults=50&playlistId=UU${channelId.slice(2)}`);
-    lives = (await details(list.map(i => i.contentDetails.videoId))).filter(isLive);
-  } catch (e) { firstError = e; }
-
-  // 2. البحث، إن لم نجد بثاً يقبل التضمين
-  if (!lives.some(canEmbed)) {
-    try {
-      const found = await api(`search?part=snippet&channelId=${channelId}&eventType=live&type=video&maxResults=5`);
-      lives = lives.concat((await details(found.map(i => i.id.videoId))).filter(isLive));
-    } catch (e) { if (!lives.length) throw e || firstError; }
+  // الجزيرة والغد: البحث المباشر أولاً. باقي القنوات: الأرخص أولاً
+  for (const step of ch.search ? [search, recent] : [recent, search]) {
+    try { lives = await step(); }
+    catch (e) { apiError = e.message.replace(/<[^>]*>/g, ""); showApiError(); }
+    if (lives.length) break;
   }
+  return lives.map(v => v.id);
+}
 
-  const v = lives.find(canEmbed) || lives[0];
-  const data = v ? { vid: v.id, embeddable: canEmbed(v) } : null;
-  write(ck, { t: Date.now(), channel: channelId, data });
-  return data;
+function showApiError() {
+  let el = document.getElementById("apierr");
+  if (!apiError) return;
+  if (!el) {
+    el = document.createElement("span");
+    el.id = "apierr";
+    el.style.cssText = "color:#ff8a80;font-size:12px;direction:auto";
+  }
+  el.textContent = apiError;
+  bar.prepend(el);
 }
 
 // ---------- الشاشات ----------
 const cells = {};
 
-function makeFrame(title, path) {
-  const f = document.createElement("iframe");
-  f.title = title;
-  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-  f.allowFullscreen = true;
-  f.referrerPolicy = "strict-origin-when-cross-origin";
-  f.src = `https://www.youtube.com/embed/${path}${path.includes("?") ? "&" : "?"}autoplay=1&mute=1&playsinline=1&rel=0`;
-  return f;
-}
+// واجهة مشغّل يوتيوب: تخبرنا إذا رفض البث أن يعمل
+const ytReady = new Promise(resolve => {
+  window.onYouTubeIframeAPIReady = resolve;
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+});
 
-// زر تغيير الرابط يبقى فوق المشغّل، حتى لو ظهر خطأ من يوتيوب
-function fill(ch, cell, node) {
-  const b = document.createElement("button");
-  b.className = "edit";
-  b.textContent = "تغيير الرابط";
-  b.onclick = () => changeLink(ch, cell);
-  cell.replaceChildren(node, b);
+function removeCell(id) {
+  cells[id].remove();
+  delete cells[id];
 }
 
 function showMsg(ch, cell, html) {
-  const d = document.createElement("div");
-  d.className = "msg";
-  d.innerHTML = `<b>${ch.name}</b>${html}`;
-  fill(ch, cell, d);
+  cell.innerHTML = `<div class="msg"><b>${ch.name}</b>${html}</div>`;
 }
 
-async function changeLink(ch, cell) {
-  const text = prompt(`ألصق رابط البث أو رابط قناة «${ch.name}».\nاتركه فارغاً للعودة إلى الوضع التلقائي.`);
-  if (text === null) return;
-  if (!text.trim()) delete links[ch.id];
-  else {
-    let parsed = null;
-    try { parsed = await parseLink(text.trim()); } catch (e) {}
-    if (!parsed) return alert("لم أتعرف على الرابط. استخدم رابط فيديو البث نفسه (فيه watch?v=).");
-    links[ch.id] = parsed;
+// يجرّب البثوث بالترتيب، وينتقل للتالي عند الخطأ
+function play(ch, cell, list, i, code) {
+  if (cells[ch.id] !== cell) return;
+  const path = list[i];
+  if (!path) {
+    showMsg(ch, cell, `تعذّر تشغيل البث من يوتيوب${code ? " (خطأ " + code + ")" : ""}<a target="_blank" rel="noopener" href="https://www.youtube.com/channel/${ch.yt}/live">شاهد على يوتيوب</a>`);
+    return;
   }
-  write(LINKS_KEY, links);
-  try { localStorage.removeItem("live2_" + ch.id); } catch (e) {}
-  loadCell(ch, cell);
+
+  const f = document.createElement("iframe");
+  f.title = ch.name;
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.src = `https://www.youtube.com/embed/${path}${path.includes("?") ? "&" : "?"}autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  cell.replaceChildren(f);
+
+  let done = false;
+  const next = c => {
+    if (done || !f.isConnected) return;
+    done = true;
+    play(ch, cell, list, i + 1, c);
+  };
+  ytReady.then(() => {
+    if (!f.isConnected) return;
+    new YT.Player(f, { events: {
+      onError: e => next(e.data),
+      onStateChange: e => { if (e.data === YT.PlayerState.ENDED) next(); }
+    } });
+  });
 }
 
 async function loadCell(ch, cell) {
@@ -206,36 +202,15 @@ async function loadCell(ch, cell) {
     return;
   }
 
-  const link = links[ch.id] || {};
-  const fixed = link.video || (link.channel ? "" : parseVideo(ch.video));
-  const channelId = link.channel || ch.yt;
-  const fallback = () => fill(ch, cell, makeFrame(ch.name, `live_stream?channel=${channelId}`));
-  const blocked = vid => showMsg(ch, cell,
-    `صاحب القناة يمنع عرض هذا البث داخل المواقع<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${vid}">شاهد على يوتيوب</a>`);
-
-  try {
-    if (fixed) {
-      let v = null;
-      if (API_KEY) { try { [v] = await details([fixed]); } catch (e) {} }
-      if (v && !canEmbed(v)) blocked(fixed);
-      else fill(ch, cell, makeFrame(ch.name, fixed));
-      return;
-    }
-    if (!API_KEY) return fallback();
-
-    const res = await findLive(ch, channelId);
-    if (!res) showMsg(ch, cell, `لم أجد بثاً مباشراً<a target="_blank" rel="noopener" href="https://www.youtube.com/channel/${channelId}/live">افتح صفحة القناة</a>`);
-    else if (!res.embeddable) blocked(res.vid);
-    else fill(ch, cell, makeFrame(ch.name, res.vid));
-  } catch (e) {
-    console.warn(ch.name, e.message);
-    fallback();
-  }
+  const fixed = parseVideo(ch.video);
+  const ids = API_KEY && !fixed ? await findLive(ch) : [];
+  const list = [...(fixed ? [fixed] : []), ...ids, `live_stream?channel=${ch.yt}`];
+  play(ch, cell, list, 0);
 }
 
 function render() {
   Object.keys(cells).forEach(id => {
-    if (!selected.includes(id)) { cells[id].remove(); delete cells[id]; }
+    if (!selected.includes(id)) removeCell(id);
   });
   const empty = document.getElementById("empty");
   if (empty) empty.remove();
@@ -300,11 +275,11 @@ function buildBar() {
   tool("إلغاء الكل", () => { selected = []; save(); buildBar(); render(); });
   tool("تحديث البث", () => {
     Object.keys(cells).forEach(id => {
-      try { localStorage.removeItem("live2_" + id); } catch (e) {}
-      cells[id].remove(); delete cells[id];
+      removeCell(id);
     });
     render();
   });
+  showApiError();
   updateFade();
 }
 
