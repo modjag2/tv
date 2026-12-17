@@ -209,7 +209,10 @@ async function loadCell(ch, cell) {
   play(ch, cell, [...ids, `live_stream?channel=${ch.yt}`], 0);
 }
 
-function removeCell(id) { cells[id].remove(); delete cells[id]; }
+function removeCell(id) {
+  cells[id].remove(); delete cells[id];
+  chipEls[id].classList.remove("live"); // النقطة ترجع رمادية عند إغلاق الشاشة
+}
 
 function layout() {
   const n = selected.length, W = wall.clientWidth, H = wall.clientHeight;
